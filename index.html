@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>၂၀၂၆ ခုနှစ် နေ့စဉ်မှတ်တမ်း</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; padding: 20px; text-align: center; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { color: #1a73e8; }
+        .date-display { font-weight: bold; margin-bottom: 20px; font-size: 1.2em; color: #555; }
+        .task-list { text-align: left; margin-top: 10px; }
+        .task-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+        .task-item:last-child { border-bottom: none; }
+        input[type="checkbox"] { width: 22px; height: 22px; margin-right: 15px; cursor: pointer; }
+        .time-tag { font-size: 0.85em; color: #888; margin-right: 10px; min-width: 90px; }
+        .workout-note { background: #e8f0fe; padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 0.9em; border-left: 5px solid #1a73e8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📅 ၂၀၂၆ နေ့စဉ်မှတ်တမ်း</h2>
+    <div id="currentDate" class="date-display"></div>
+
+    <div class="workout-note" id="workoutToday">
+        လေ့ကျင့်ခန်းအစီအစဉ်ကို တွက်ချက်နေသည်...
+    </div>
+
+    <div class="task-list" id="taskList">
+        </div>
+</div>
+
+<script>
+    const tasks = [
+        { time: "06:00-08:00", text: "အိပ်ရာထ/မျက်နှာသစ်/မနက်စာ" },
+        { time: "06:00-08:00", text: "စာအုပ်ဖတ်ခြင်း" },
+        { time: "06:00-08:00", text: "ချစ်သူနဲ့ဖုန်းပြော/လမ်းလျှောက်" },
+        { time: "12:00-13:00", text: "နေ့လည်စာစား/စာအုပ်ဖတ်" },
+        { time: "17:30-22:00", text: "ကောင်မလေးနဲ့ဖုန်းပြော" },
+        { time: "17:30-22:00", text: "စာဖတ်/အသစ်အဆန်းလေ့လာ" },
+        { time: "17:30-22:00", text: "ကိုယ်လက်လှုပ်ရှားလေ့ကျင့်ခန်း" }
+    ];
+
+    function updateDashboard() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').innerText = now.toLocaleDateString('my-MM', options);
+
+        // Workout Logic: 3 Days On, 1 Day Off
+        const startDate = new Date('2026-01-01');
+        const diffDays = Math.floor((now - startDate) / (1000 * 60 * 60 * 24));
+        const cycleDay = diffDays % 4;
+        
+        let workoutText = "";
+        if (cycleDay === 0) workoutText = "💪 ဒီနေ့: အပေါ်ပိုင်း (Upper Body) လုပ်ရမည့်နေ့";
+        else if (cycleDay === 1) workoutText = "💪 ဒီနေ့: အောက်ပိုင်း (Lower Body) လုပ်ရမည့်နေ့";
+        else if (cycleDay === 2) workoutText = "💪 ဒီနေ့: လက်မောင်း (Arms) လုပ်ရမည့်နေ့";
+        else workoutText = "😴 ဒီနေ့: အနားယူရမည့်နေ့ (Rest Day)";
+        
+        document.getElementById('workoutToday').innerText = workoutText;
+
+        const taskList = document.getElementById('taskList');
+        taskList.innerHTML = "";
+        
+        tasks.forEach((task, index) => {
+            const saved = localStorage.getItem(`task-2026-${now.toDateString()}-${index}`) === 'true';
+            taskList.innerHTML += `
+                <div class="task-item">
+                    <input type="checkbox" ${saved ? 'checked' : ''} onchange="saveTask(${index}, this.checked)">
+                    <div>
+                        <span class="time-tag">${task.time}</span><br>
+                        <span>${task.text}</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function saveTask(index, isChecked) {
+        const dateKey = new Date().toDateString();
+        localStorage.setItem(`task-2026-${dateKey}-${index}`, isChecked);
+    }
+
+    updateDashboard();
+</script>
+
+</body>
+</html>
